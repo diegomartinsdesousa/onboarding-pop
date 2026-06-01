@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP — Onboarding de Clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0e17;--surface:#1a1927;--surface2:#221f34;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0eee8;--muted:rgba(240,238,232,0.5);--faint:rgba(240,238,232,0.22);
+  --accent:#a89af0;--accent-dim:rgba(168,154,240,0.12);--accent-mid:rgba(168,154,240,0.25);
+  --teal:#5ecfb0;--teal-dim:rgba(94,207,176,0.1);
+  --amber:#f5c87a;--amber-dim:rgba(245,200,122,0.1);
+  --coral:#f0836a;--coral-dim:rgba(240,131,106,0.1);
+  --blue:#7ab8f5;--blue-dim:rgba(122,184,245,0.1);
+  --green:#8fd67a;--green-dim:rgba(143,214,122,0.1);
+  --sidebar-w:248px;--header-h:64px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;overflow:hidden}
+.app{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
+.sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.brand-tag{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.brand-name{font-family:'DM Serif Display',serif;font-size:19px;color:var(--text);line-height:1.2}
+
+/* Active client chip */
+.client-chip{margin:0 12px 0;padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;cursor:pointer;transition:all .15s}
+.client-chip:hover{border-color:var(--accent)}
+.client-chip-label{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.client-chip-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-chip-sub{font-size:11px;color:var(--muted)}
+
+.sidebar-progress{padding:14px 20px;border-bottom:1px solid var(--border)}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:7px}
+.progress-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sidebar-nav::-webkit-scrollbar{width:3px}
+.sidebar-nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.nav-section-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:10px 20px 4px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--accent-dim)}
+.nav-item.active{background:var(--accent-dim);border-left-color:var(--accent)}
+.nav-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.nav-text{font-size:13px;color:var(--muted);line-height:1.3}
+.nav-item.active .nav-text{color:var(--text);font-weight:500}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--header-h);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;gap:16px;flex-shrink:0}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+.topbar-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn-sm{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
+.btn-sm:hover{background:var(--surface2);color:var(--text)}
+.btn-primary{background:var(--accent-dim);border-color:var(--accent-mid);color:var(--accent)}
+.btn-primary:hover{background:var(--accent-mid);color:var(--text)}
+.btn-teal{background:var(--teal-dim);border-color:rgba(94,207,176,.3);color:var(--teal)}
+.btn-teal:hover{background:rgba(94,207,176,.2);color:var(--text)}
+
+.content{flex:1;overflow-y:auto;padding:28px 32px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── Sections ── */
+.section{display:none;animation:fadeIn .2s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.section-intro{margin-bottom:22px}
+.section-intro h2{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:5px}
+.section-intro p{font-size:13px;color:var(--muted);max-width:560px;line-height:1.6}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.card-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.card-title{font-size:14px;font-weight:500;color:var(--text)}
+.card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ── Metric ── */
+.metric{background:var(--surface2);border-radius:10px;padding:14px 16px;border:1px solid var(--border)}
+.metric-label{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.metric-value{font-family:'DM Serif Display',serif;font-size:24px;color:var(--text);line-height:1;margin-bottom:3px}
+.metric-desc{font-size:11px;color:var(--muted);line-height:1.4}
+
+/* ── Checklist ── */
+.checklist{list-style:none}
+.checklist li{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
+.checklist li:last-child{border-bottom:none;padding-bottom:0}
+.checklist li:hover{opacity:.82}
+.check-dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .2s}
+.check-dot.done{background:var(--accent);border-color:var(--accent)}
+.check-dot.done::after{content:'';display:block;width:7px;height:4px;border-left:1.5px solid #0f0e17;border-bottom:1.5px solid #0f0e17;transform:rotate(-45deg) translateY(-1px)}
+.checklist li.done .check-text{text-decoration:line-through;color:var(--faint)}
+.check-text{font-size:13px;color:var(--text);line-height:1.5}
+
+/* ── Alerts ── */
+.alert{border-radius:0 8px 8px 0;padding:11px 14px;font-size:12px;line-height:1.6;margin-top:10px}
+.alert-accent{background:var(--accent-dim);border-left:2px solid var(--accent);color:var(--accent)}
+.alert-teal{background:var(--teal-dim);border-left:2px solid var(--teal);color:var(--teal)}
+.alert-amber{background:var(--amber-dim);border-left:2px solid var(--amber);color:var(--amber)}
+.alert-coral{background:var(--coral-dim);border-left:2px solid var(--coral);color:var(--coral)}
+
+/* ── Pills ── */
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.pill-accent{background:var(--accent-dim);color:var(--accent)}
+.pill-teal{background:var(--teal-dim);color:var(--teal)}
+.pill-amber{background:var(--amber-dim);color:var(--amber)}
+.pill-coral{background:var(--coral-dim);color:var(--coral)}
+.pill-blue{background:var(--blue-dim);color:var(--blue)}
+.pill-green{background:var(--green-dim);color:var(--green)}
+
+/* ── Table ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── Steps ── */
+.step-list{display:flex;flex-direction:column;gap:13px}
+.step-item{display:flex;gap:13px;align-items:flex-start}
+.step-num{width:27px;height:27px;border-radius:50%;background:var(--accent-dim);color:var(--accent);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--accent-mid)}
+.step-body .step-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.step-body .step-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── Fator R ── */
+.fator-track{height:36px;background:var(--surface2);border-radius:8px;position:relative;overflow:hidden;border:1px solid var(--border);margin:18px 0 6px}
+.fator-v{position:absolute;left:0;top:0;height:100%;width:28%;background:var(--coral-dim);display:flex;align-items:center;padding-left:12px;font-size:11px;font-weight:500;color:var(--coral)}
+.fator-iii{position:absolute;right:0;top:0;height:100%;width:72%;background:rgba(94,207,176,.1);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font-size:11px;font-weight:500;color:var(--teal)}
+.fator-line{position:absolute;left:28%;top:0;bottom:0;width:2px;background:var(--accent);z-index:2}
+.fator-line::before{content:'28%';position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--accent);font-weight:500;white-space:nowrap}
+
+/* ── Compare ── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.compare-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px}
+.compare-card.featured{border-color:var(--teal)}
+.compare-card-label{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.compare-card-rate{font-family:'DM Serif Display',serif;font-size:30px;line-height:1;margin-bottom:6px}
+.compare-card-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── Info rows ── */
+.info-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-size:12px;color:var(--muted);min-width:130px;flex-shrink:0}
+.info-val{font-size:13px;color:var(--text);line-height:1.5}
+
+/* ── Horario ── */
+.horario-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.horario-row:last-child{border-bottom:none}
+.horario-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.horario-label{font-size:13px;font-weight:500;color:var(--text)}
+.horario-detail{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.4}
+
+/* ══ MODAL OVERLAY ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:28px}
+.modal h3{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text);margin-bottom:6px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ══ ÍNDICES table ══ */
+.indices-table{width:100%;border-collapse:collapse;font-size:13px}
+.indices-table th{text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border)}
+.indices-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.indices-table tr:last-child td{border-bottom:none}
+.idx-name{font-size:13px;color:var(--text)}
+.idx-desc{font-size:11px;color:var(--muted)}
+.idx-input{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);width:130px;outline:none;transition:border-color .15s;text-align:right}
+.idx-input:focus{border-color:var(--accent)}
+.idx-year{font-size:11px;color:var(--muted);text-align:right}
+.idx-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+
+/* ══ HISTÓRICO ══ */
+.hist-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;position:relative;transition:border-color .15s}
+.hist-card:hover{border-color:var(--border2)}
+.hist-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+.hist-meta{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.hist-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.hist-notes{font-size:12px;color:var(--muted);line-height:1.5;padding-top:8px;border-top:1px solid var(--border)}
+.hist-actions{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.hist-btn{font-size:11px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.hist-btn:hover{background:var(--surface);color:var(--text)}
+.hist-btn.danger:hover{background:var(--coral-dim);color:var(--coral);border-color:var(--coral)}
+.hist-progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px}
+.hist-progress-fill{height:100%;background:var(--accent);border-radius:2px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state .empty-icon{font-size:32px;margin-bottom:12px;opacity:.5}
+.empty-state p{font-size:13px}
+
+/* ══ Divisor ══ */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ══ ANOTAÇÕES ══ */
+.notes-cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.notes-tab{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.notes-tab:hover{background:var(--accent-dim);color:var(--accent)}
+.notes-tab.active{background:var(--accent-dim);border-color:var(--accent-mid);color:var(--accent)}
+.notes-cat{display:none}
+.notes-cat.active{display:block}
+.note-field-group{margin-bottom:20px}
+.note-field-label{font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.note-field-tag{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:400;text-transform:none;letter-spacing:0}
+.note-textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;resize:vertical;min-height:72px;line-height:1.6;transition:border-color .15s}
+.note-textarea:focus{border-color:var(--accent)}
+.note-textarea::placeholder{color:var(--faint)}
+.note-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.note-input:focus{border-color:var(--accent)}
+.note-input::placeholder{color:var(--faint)}
+.note-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.note-toggle-row:last-child{border-bottom:none}
+.note-toggle-label{font-size:13px;color:var(--text)}
+.note-toggle-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.toggle-switch{position:relative;width:38px;height:22px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:11px;cursor:pointer;transition:background .2s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--muted);border-radius:50%;transition:all .2s}
+.toggle-switch input:checked + .toggle-slider{background:var(--accent-mid)}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(16px);background:var(--accent)}
+.notes-save-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 0;border-top:1px solid var(--border);margin-top:6px}
+.notes-save-status{font-size:12px;color:var(--muted)}
+.notes-saved-at{font-size:11px;color:var(--faint)}
+.note-chips-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.note-chip{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--surface2);border:1px solid var(--border2);color:var(--text)}
+.note-chip-del{color:var(--muted);cursor:pointer;font-size:14px;line-height:1;transition:color .15s}
+.note-chip-del:hover{color:var(--coral)}
+.note-chip-input-wrap{display:flex;gap:8px;margin-top:8px}
+.note-chip-input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.note-chip-input:focus{border-color:var(--accent)}
+.note-chip-add{font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--accent-dim);color:var(--accent);cursor:pointer;white-space:nowrap;transition:all .15s}
+.note-chip-add:hover{background:var(--accent-mid)}
+.notes-summary-preview{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:4px}
+.nsp-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.nsp-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.nsp-row:last-child{border-bottom:none}
+.nsp-key{color:var(--muted);min-width:160px;flex-shrink:0}
+.nsp-val{color:var(--text);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-tag">POP Escritório</div>
+    <div class="brand-name">Onboarding<br>de Clientes</div>
+  </div>
+
+  <div style="padding:12px 12px 10px;" id="client-chip-wrap">
+    <div class="client-chip" onclick="openModal('modal-cliente')">
+      <div class="client-chip-label">Cliente ativo</div>
+      <div class="client-chip-name" id="chip-name">Nenhum selecionado</div>
+      <div class="client-chip-sub" id="chip-sub">Clique para cadastrar</div>
+    </div>
+  </div>
+
+  <div class="sidebar-progress">
+    <div class="progress-label"><span>Progresso</span><span id="progress-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Roteiro</div>
+    <div class="nav-item active" onclick="show('roteiro',this)">
+      <div class="nav-icon" style="background:rgba(168,154,240,0.12)">📋</div>
+      <div class="nav-text">Roteiro da Reunião</div>
+    </div>
+    <div class="nav-item" onclick="show('contrato',this)">
+      <div class="nav-icon" style="background:rgba(245,200,122,0.12)">📄</div>
+      <div class="nav-text">Pontos do Contrato</div>
+    </div>
+    <div class="nav-section-label">Financeiro</div>
+    <div class="nav-item" onclick="show('impostos',this)">
+      <div class="nav-icon" style="background:rgba(94,207,176,0.12)">💰</div>
+      <div class="nav-text">Tributação</div>
+    </div>
+    <div class="nav-item" onclick="show('crm',this)">
+      <div class="nav-icon" style="background:rgba(143,214,122,0.12)">🏥</div>
+      <div class="nav-text">CRM-PJ Médico</div>
+    </div>
+    <div class="nav-section-label">Operacional</div>
+    <div class="nav-item" onclick="show('operacional',this)">
+      <div class="nav-icon" style="background:rgba(122,184,245,0.12)">⚙️</div>
+      <div class="nav-text">Operacional</div>
+    </div>
+    <div class="nav-item" onclick="show('anotacoes',this)">
+      <div class="nav-icon" style="background:rgba(94,207,176,0.12)">✏️</div>
+      <div class="nav-text">Anotações da Reunião</div>
+      <div id="notes-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-left:auto"></div>
+    </div>
+    <div class="nav-section-label">Gestão</div>
+    <div class="nav-item" onclick="show('indices',this)">
+      <div class="nav-icon" style="background:rgba(240,131,106,0.12)">📊</div>
+      <div class="nav-text">Índices e Valores</div>
+    </div>
+    <div class="nav-item" onclick="show('historico',this)">
+      <div class="nav-icon" style="background:rgba(168,154,240,0.12)">🗂️</div>
+      <div class="nav-text">Histórico</div>
+    </div>
+  </nav>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Roteiro da Reunião</div>
+      <div class="topbar-sub" id="topbar-sub">Checklist interativo — clique nos itens para marcar</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-sm" onclick="gerarPDF()">📄 Gerar PDF</button>
+      <button class="btn-sm btn-teal" onclick="saveSession()">💾 Salvar</button>
+      <button class="btn-sm btn-primary" onclick="novaApresentacao()">＋ Nova apresentação</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ ROTEIRO ══ -->
+    <div id="sec-roteiro" class="section active">
+      <div class="section-intro">
+        <h2>Roteiro da Reunião</h2>
+        <p>Primeira fase após o fechamento do contrato. Prefira videochamada para registrar a reunião.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon" style="background:rgba(168,154,240,0.12)">✅</div>
+              <div><div class="card-title">Checklist principal</div><div class="card-sub">Marque conforme for abordando</div></div>
+            </div>
+            <ul class="checklist" id="cl-roteiro">
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Verificar se o contrato foi lido e preferencialmente assinado</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Esclarecer dúvidas sobre o contrato (primeiro ponto da reunião)</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Solicitar assinatura do contrato até o fim da reunião</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Apresentar data de início dos serviços</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Explicar fidelidade contratual (se houver) e seu motivo</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Informar aviso prévio de 30 dias para cancelamento</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Apresentar honorários, vencimento e juros por atraso</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Listar o que NÃO está incluído (alterações, baixas, IRPF)</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Orientar sobre emissão de NFS-e em lote (serviço extra)</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Explicar canais de atendimento e grupo WhatsApp</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Apresentar horários e SLA de resposta</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Explicar regime tributário (Simples ou Lucro Presumido)</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Orientar sobre Pró-labore e distribuição de lucros</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Verificar INSS em outra fonte pagadora</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Orientar sobre conta PJ e boas práticas</span></li>
+              <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">CRM-PJ Médico (se aplicável)</span></li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon" style="background:rgba(94,207,176,0.12)">🎥</div>
+              <div><div class="card-title">Formato da reunião</div></div>
+            </div>
+            <div class="step-list">
+              <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Prefira videochamada</div><div class="step-desc">Permite gravar e usar como memória do que foi combinado.</div></div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Se presencial</div><div class="step-desc">Elaborar ata documentando todos os pontos discutidos.</div></div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Momento ideal</div><div class="step-desc">Logo após o fechamento, antes do primeiro contato com a operação.</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon" style="background:rgba(240,131,106,0.12)">⚠️</div>
+              <div><div class="card-title">Pontos de atenção</div></div>
+            </div>
+            <div class="alert alert-amber" style="margin-top:0">Contrato deve ser gerado pelo comercial e enviado ao cliente antes desta reunião.</div>
+            <div class="alert alert-coral" style="margin-top:8px">Mudança de sócio ou faixa de faturamento implica reajuste dos honorários.</div>
+            <div class="alert alert-teal" style="margin-top:8px">Questões objetivas respondem imediatamente. Questões complexas podem demorar mais.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONTRATO ══ -->
+    <div id="sec-contrato" class="section">
+      <div class="section-intro"><h2>Pontos do Contrato</h2><p>Itens essenciais a apresentar e confirmar com o cliente durante a reunião.</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(245,200,122,0.12)">📋</div>
+            <div><div class="card-title">Checklist do contrato</div><div class="card-sub">Marque conforme apresentar</div></div>
+          </div>
+          <ul class="checklist" id="cl-contrato">
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Data de início dos serviços</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Fidelidade: explicar o motivo (ex: isenção de 3 meses concedida)</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Aviso prévio de 30 dias — serviço prestado e cobrado no período</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Honorários: valor, data de pagamento, juros por atraso</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">O que está incluído no contrato</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">O que NÃO está incluído: alterações, baixas, IRPF</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Reajuste por novo sócio ou mudança de faixa de faturamento</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Emissão de NFS-e em lote é serviço extra</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon" style="background:rgba(240,131,106,0.12)">🚫</div>
+              <div><div class="card-title">Não está incluso</div><div class="card-sub">Explicar com clareza</div></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="pill pill-coral">Alterações cadastrais</span>
+              <span class="pill pill-coral">Baixas empresariais</span>
+              <span class="pill pill-coral">IRPF</span>
+              <span class="pill pill-coral">NFS-e em lote</span>
+              <span class="pill pill-coral">Exames complementares</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon" style="background:rgba(94,207,176,0.12)">📝</div>
+              <div><div class="card-title">Fluxo de assinatura</div></div>
+            </div>
+            <div class="step-list">
+              <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Comercial gera o contrato</div><div class="step-desc">Repassa ao cliente antes do onboarding.</div></div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Cliente lê antes da reunião</div><div class="step-desc">Idealmente já vem com dúvidas levantadas.</div></div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Dúvidas = primeiro ponto</div><div class="step-desc">Sanar todas as dúvidas antes de prosseguir.</div></div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Assinar até o fim</div><div class="step-desc">Objetivo é sair com o contrato assinado.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ IMPOSTOS ══ -->
+    <div id="sec-impostos" class="section">
+      <div class="section-intro"><h2>Tributação</h2><p>Explique o regime tributário, Fator R, Pró-labore, distribuição de lucros e INSS.</p></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(94,207,176,0.12)">⚖️</div>
+          <div><div class="card-title">Simples Nacional × Lucro Presumido</div><div class="card-sub">Análise contínua — mudança possível em janeiro</div></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <div class="compare-card-label" style="color:var(--accent)">Simples Nacional</div>
+            <div class="compare-card-rate" style="color:var(--accent)">a partir de 6%</div>
+            <div class="compare-card-desc">Tributado pelo faturamento (notas emitidas). Alíquota pode chegar a 19,50% em faixas altas.</div>
+            <div style="margin-top:10px;font-size:11px;color:var(--muted)">Vantajoso para faturamento menor — ex: até ~R$20k/mês</div>
+          </div>
+          <div class="compare-card featured">
+            <div class="compare-card-label" style="color:var(--teal)">Lucro Presumido</div>
+            <div class="compare-card-rate" style="color:var(--teal)">~14,33%</div>
+            <div class="compare-card-desc">11,33% tributos federais + ISS municipal (~3%). Fixo independente do faturamento.</div>
+            <div style="margin-top:10px;font-size:11px;color:var(--muted)">Pode ser mais vantajoso com faturamento alto</div>
+          </div>
+        </div>
+        <div class="alert alert-teal">A equipe faz essa análise continuamente. Se valer a pena mudar, fazemos em janeiro de cada ano.</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(168,154,240,0.12)">🔢</div>
+          <div><div class="card-title">Fator R — Simples Nacional</div><div class="card-sub">Define se paga pelo Anexo III ou Anexo V</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Fator R = (Gastos com Salários + Pró-labore) ÷ Faturamento acumulado 12 meses</div>
+        <div style="padding-top:18px;position:relative">
+          <div class="fator-track">
+            <div class="fator-v">Anexo V — 15,5%</div>
+            <div class="fator-line"></div>
+            <div class="fator-iii">Anexo III — a partir de 6%</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px;gap:10px">
+          <div style="background:var(--coral-dim);border-radius:8px;padding:14px;border:1px solid rgba(240,131,106,.2)">
+            <div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);margin-bottom:6px">Anexo V</div>
+            <div style="font-size:22px;font-family:'DM Serif Display',serif;color:var(--coral)">15,5%</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Fator R abaixo de 28%</div>
+          </div>
+          <div style="background:var(--teal-dim);border-radius:8px;padding:14px;border:1px solid rgba(94,207,176,.2)">
+            <div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:6px">Anexo III</div>
+            <div style="font-size:22px;font-family:'DM Serif Display',serif;color:var(--teal)">6%</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Fator R igual ou acima de 28%</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(245,200,122,0.12)">💼</div>
+            <div><div class="card-title">Pró-labore × Distribuição de Lucros</div></div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Pró-labore</th><th>Dist. Lucros</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--muted);font-size:12px">INSS</td><td><span class="pill pill-coral">11% até o teto</span></td><td><span class="pill pill-teal">Isento</span></td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">IR (tabela PF)</td><td><span class="pill pill-coral">Incide</span></td><td><span class="pill pill-teal">Isento</span></td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Obrigatoriedade</td><td><span class="pill pill-amber">Mín. 1 salário mínimo</span></td><td><span class="pill pill-accent">Facultativo</span></td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Fator R</td><td style="font-size:12px">Conta no cálculo</td><td style="font-size:12px">Não conta</td></tr>
+            </tbody>
+          </table>
+          <div class="alert alert-accent">Distribuição de lucros é a forma mais econômica de transferir dinheiro da PJ para PF.</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(122,184,245,0.12)">🛡️</div>
+            <div><div class="card-title">INSS — outra fonte pagadora</div></div>
+          </div>
+          <div class="metric" style="margin-bottom:14px">
+            <div class="metric-label">Teto do INSS</div>
+            <div class="metric-value" id="val-teto-inss">R$ 8.157</div>
+            <div class="metric-desc" id="desc-teto-inss">Valor máximo de contribuição mensal</div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px">Se o cliente tem CLT com salário bruto acima do teto, já contribui pelo máximo.</div>
+          <div class="alert alert-teal">Solicitar declaração de outra fonte pagadora ou contracheque para isenção sobre o Pró-labore.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(94,207,176,0.12)">📅</div>
+          <div><div class="card-title">Pagamento de impostos</div><div class="card-sub">A contabilidade envia as guias</div></div>
+        </div>
+        <div class="info-row"><div class="info-lbl">Simples Nacional</div><div class="info-val">Todo dia <strong>20</strong> do mês subsequente</div></div>
+        <div class="info-row"><div class="info-lbl">Conta para pagamento</div><div class="info-val">Sempre a conta PJ</div></div>
+      </div>
+    </div>
+
+    <!-- ══ CRM ══ -->
+    <div id="sec-crm" class="section">
+      <div class="section-intro"><h2>CRM-PJ Médico</h2><p>Toda empresa médica (PJ) precisa de registro no CRM-MG — inscrição no CNPJ, separada da inscrição pessoal.</p></div>
+      <div class="grid-3">
+        <div class="metric">
+          <div class="metric-label">Taxa de inscrição</div>
+          <div class="metric-value" id="val-crm-inscricao">R$ 1.170</div>
+          <div class="metric-desc" id="desc-crm-inscricao">Paga uma única vez</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Certif. de regularidade</div>
+          <div class="metric-value" id="val-crm-cert">R$ 163</div>
+          <div class="metric-desc" id="desc-crm-cert">Emissão do certificado</div>
+        </div>
+        <div class="metric" style="border-color:rgba(94,207,176,.3)">
+          <div class="metric-label" style="color:var(--teal)">Desconto anuidade</div>
+          <div class="metric-value" style="color:var(--teal)">–80%</div>
+          <div class="metric-desc">Se atender os requisitos</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(143,214,122,0.12)">✅</div>
+            <div><div class="card-title">Requisitos para desconto de 80%</div><div class="card-sub">Todos precisam ser atendidos</div></div>
+          </div>
+          <ul class="checklist" id="cl-crm">
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Máximo 2 sócios, sendo obrigatoriamente um médico</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Realiza APENAS atividades médicas (sem exames complementares)</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Sem filiais</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Não contrata serviços médicos de terceiros</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Certificado de Regularidade válido e em dia</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Sócio e Diretor Técnico regulares no CRM-MG</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(245,200,122,0.12)">📆</div>
+            <div><div class="card-title">Anuidade e prazo</div></div>
+          </div>
+          <div class="metric" style="margin-bottom:14px">
+            <div class="metric-label">Anuidade PJ</div>
+            <div class="metric-value" id="val-crm-anuidade">R$ 902</div>
+            <div class="metric-desc" id="desc-crm-anuidade">Proporcional ao mês de adesão (1/12 mensal)</div>
+          </div>
+          <div class="info-row"><div class="info-lbl">Prazo do desconto</div><div class="info-val">Dezembro a <strong>29 de janeiro</strong></div></div>
+          <div class="alert alert-amber">Os requisitos podem ser revisados anualmente pelo CRM-MG.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OPERACIONAL ══ -->
+    <div id="sec-operacional" class="section">
+      <div class="section-intro"><h2>Operacional</h2><p>Canais de atendimento, horários, SLA e boas práticas com a conta PJ.</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(122,184,245,0.12)">💬</div>
+            <div><div class="card-title">Canais e atendimento</div></div>
+          </div>
+          <div class="horario-row"><div class="horario-icon" style="background:rgba(94,207,176,.12)">📱</div><div><div class="horario-label">WhatsApp — grupo do cliente</div><div class="horario-detail">Todo atendimento dentro do grupo. Mensagem no particular sai do SLA.</div></div></div>
+          <div class="horario-row"><div class="horario-icon" style="background:rgba(122,184,245,.12)">📧</div><div><div class="horario-label">E-mail</div><div class="horario-detail">Canal alternativo para comunicações formais</div></div></div>
+          <div class="horario-row"><div class="horario-icon" style="background:rgba(245,200,122,.12)">🕐</div><div><div class="horario-label">Horário comercial</div><div class="horario-detail">08h às 18h — segunda a sexta, exceto feriados</div></div></div>
+          <div class="horario-row"><div class="horario-icon" style="background:rgba(168,154,240,.12)">⚡</div><div><div class="horario-label">SLA de resposta</div><div class="horario-detail">Menos de 10 minutos para questões objetivas. Questões complexas podem demorar mais.</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(245,200,122,0.12)">🏦</div>
+            <div><div class="card-title">Conta PJ — boas práticas</div><div class="card-sub">Marque o que já foi orientado</div></div>
+          </div>
+          <ul class="checklist" id="cl-contapj">
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Nunca misturar despesas pessoais com as da empresa</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Receber apenas valores PJ na conta</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Pagar impostos sempre usando a conta PJ</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Pagar Pró-labore via transferência para conta PF</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Transferir distribuição de lucros para conta PF</span></li>
+            <li onclick="toggle(this)"><div class="check-dot"></div><span class="check-text">Enviar extratos mensais da conta PJ para a contabilidade</span></li>
+          </ul>
+          <div class="alert alert-accent">A contabilização correta dos extratos garante a isenção de impostos sobre o lucro.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ANOTAÇÕES ══ -->
+    <div id="sec-anotacoes" class="section">
+      <div class="section-intro">
+        <h2>Anotações da Reunião</h2>
+        <p>Registre as particularidades do cliente para repasse à operação. Salvas automaticamente no navegador e incluídas no histórico.</p>
+      </div>
+
+      <div class="card">
+        <div class="notes-cat-tabs">
+          <button class="notes-tab active" onclick="switchNotesTab('financeiro',this)">💰 Financeiro</button>
+          <button class="notes-tab" onclick="switchNotesTab('operacional',this)">⚙️ Operacional</button>
+          <button class="notes-tab" onclick="switchNotesTab('preferencias',this)">📬 Preferências</button>
+          <button class="notes-tab" onclick="switchNotesTab('portais',this)">🌐 Portais</button>
+          <button class="notes-tab" onclick="switchNotesTab('livre',this)">📝 Livre</button>
+        </div>
+
+        <!-- FINANCEIRO -->
+        <div class="notes-cat active" id="notes-cat-financeiro">
+          <div class="note-field-group">
+            <div class="note-field-label">Valor do Pró-labore definido <span class="note-field-tag pill-amber">repasse obrigatório</span></div>
+            <input class="note-input" id="n-prolabore" placeholder="Ex: R$ 2.500,00 / mês" oninput="autosaveNotes()" />
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">INSS em outra fonte pagadora</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Já recolhe INSS em outro vínculo?</div><div class="note-toggle-sub">CLT ou outro contrato com desconto na folha</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-inss-outro" onchange="autosaveNotes();toggleInssDetail()"><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div id="n-inss-detail" style="display:none;margin-top:10px">
+              <input class="note-input" id="n-inss-fonte" placeholder="Ex: Hospital X, salário bruto R$ 12.000 — já no teto" oninput="autosaveNotes()" />
+            </div>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Regime tributário escolhido <span class="note-field-tag pill-accent">definido em reunião</span></div>
+            <select class="note-input" id="n-regime" onchange="autosaveNotes()">
+              <option value="">Não definido</option>
+              <option value="Simples Nacional — Anexo III">Simples Nacional — Anexo III</option>
+              <option value="Simples Nacional — Anexo V">Simples Nacional — Anexo V</option>
+              <option value="Lucro Presumido">Lucro Presumido</option>
+              <option value="A definir — aguardando análise">A definir — aguardando análise</option>
+            </select>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Faturamento médio estimado</div>
+            <input class="note-input" id="n-faturamento" placeholder="Ex: R$ 25.000 / mês" oninput="autosaveNotes()" />
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Honorários contratados</div>
+            <input class="note-input" id="n-honorarios" placeholder="Ex: R$ 850 / mês — vence dia 10" oninput="autosaveNotes()" />
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Observações financeiras</div>
+            <textarea class="note-textarea" id="n-obs-financeiro" placeholder="Outras particularidades: parcelamentos, isenções negociadas, fidelidade, etc." oninput="autosaveNotes()"></textarea>
+          </div>
+        </div>
+
+        <!-- OPERACIONAL -->
+        <div class="notes-cat" id="notes-cat-operacional">
+          <div class="note-field-group">
+            <div class="note-field-label">Emissão de NFS-e <span class="note-field-tag pill-teal">operação</span></div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Emite notas fiscais com frequência?</div><div class="note-toggle-sub">Lista diária ou recorrente de tomadores</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-nfse" onchange="autosaveNotes()"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Tem CRM-PJ?</div><div class="note-toggle-sub">Registro já realizado ou em andamento</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-crm-ok" onchange="autosaveNotes()"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Tem sócio não médico?</div><div class="note-toggle-sub">Impacta requisitos do CRM-PJ</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-socio-nao-medico" onchange="autosaveNotes()"><span class="toggle-slider"></span></label>
+              </div>
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Realiza exames complementares?</div><div class="note-toggle-sub">Exclui desconto de 80% na anuidade CRM</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-exames" onchange="autosaveNotes()"><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Detalhamento da operação</div>
+            <textarea class="note-textarea" id="n-obs-operacional" placeholder="Ex: atua em dois hospitais + consultório próprio. Envia lista de ~15 NFS-e por semana via WhatsApp." oninput="autosaveNotes()"></textarea>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Serviços extras contratados / solicitados</div>
+            <textarea class="note-textarea" id="n-extras" placeholder="Ex: emissão de NFS-e em lote, IRPF, etc." oninput="autosaveNotes()" style="min-height:56px"></textarea>
+          </div>
+        </div>
+
+        <!-- PREFERÊNCIAS -->
+        <div class="notes-cat" id="notes-cat-preferencias">
+          <div class="note-field-group">
+            <div class="note-field-label">Canal preferido de comunicação</div>
+            <select class="note-input" id="n-canal" onchange="autosaveNotes()">
+              <option value="">Não informado</option>
+              <option value="WhatsApp (grupo)">WhatsApp (grupo)</option>
+              <option value="E-mail">E-mail</option>
+              <option value="WhatsApp + E-mail">WhatsApp + E-mail</option>
+            </select>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Preferência de envio de documentos</div>
+            <select class="note-input" id="n-docs" onchange="autosaveNotes()">
+              <option value="">Não informado</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="E-mail">E-mail</option>
+              <option value="Drive / nuvem">Drive / nuvem</option>
+              <option value="Sistema do escritório">Sistema do escritório</option>
+            </select>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Melhor horário para contato</div>
+            <input class="note-input" id="n-horario" placeholder="Ex: manhãs a partir das 9h" oninput="autosaveNotes()" />
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Outras preferências e perfil do cliente</div>
+            <textarea class="note-textarea" id="n-obs-preferencias" placeholder="Ex: prefere resumo mensal por e-mail, não gosta de mensagens longas, responde bem por áudio, etc." oninput="autosaveNotes()"></textarea>
+          </div>
+        </div>
+
+        <!-- PORTAIS -->
+        <div class="notes-cat" id="notes-cat-portais">
+          <div class="note-field-group">
+            <div class="note-field-label">Portais a acessar periodicamente <span class="note-field-tag pill-blue">informe escritório</span></div>
+            <div class="note-chips-wrap" id="portais-chips"></div>
+            <div class="note-chip-input-wrap">
+              <input class="note-chip-input" id="portal-input" placeholder="Ex: Portal da Prefeitura de BH, e-CAC, CRM-MG..." onkeydown="if(event.key==='Enter'){addPortal();event.preventDefault()}" />
+              <button class="note-chip-add" onclick="addPortal()">+ Adicionar</button>
+            </div>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Credenciais / acessos (atenção: não salve senhas)</div>
+            <textarea class="note-textarea" id="n-portais-obs" placeholder="Ex: e-CAC via Gov.br — cliente acessa sozinho. Portal da Prefeitura BH — escritório tem procuração. Certificado digital A1 — vence em 03/2026." oninput="autosaveNotes()"></textarea>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Certificado digital</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="note-toggle-row">
+                <div><div class="note-toggle-label">Possui certificado digital?</div><div class="note-toggle-sub">A1 ou A3</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="n-cert-digital" onchange="autosaveNotes()"><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <input class="note-input" id="n-cert-venc" placeholder="Vencimento e tipo: Ex: A1 — vence em 03/2026" oninput="autosaveNotes()" style="margin-top:10px" />
+          </div>
+        </div>
+
+        <!-- LIVRE -->
+        <div class="notes-cat" id="notes-cat-livre">
+          <div class="note-field-group">
+            <div class="note-field-label">Anotações gerais da reunião</div>
+            <textarea class="note-textarea" id="n-livre" placeholder="Anotações livres, pontos importantes discutidos, dúvidas levantadas, encaminhamentos, próximos passos..." oninput="autosaveNotes()" style="min-height:180px"></textarea>
+          </div>
+          <div class="note-field-group">
+            <div class="note-field-label">Pontos de atenção para a equipe</div>
+            <textarea class="note-textarea" id="n-atencao" placeholder="Ex: cliente é bem exigente com prazo de resposta, aguarda abertura do CNPJ para iniciar, tem dúvidas sobre IRPF para o ano que vem..." oninput="autosaveNotes()" style="min-height:100px"></textarea>
+          </div>
+        </div>
+
+        <div class="notes-save-bar">
+          <div>
+            <div class="notes-save-status" id="notes-status">💡 As anotações são salvas automaticamente</div>
+            <div class="notes-saved-at" id="notes-saved-at"></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-sm" onclick="clearNotes()">Limpar tudo</button>
+            <button class="btn-sm btn-teal" onclick="saveNotesFull()">💾 Salvar anotações</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo visual -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(94,207,176,0.12)">📋</div>
+          <div><div class="card-title">Resumo para repasse</div><div class="card-sub">Visão consolidada das anotações preenchidas</div></div>
+          <button class="btn-sm btn-primary" style="margin-left:auto" onclick="copyResumo()">📋 Copiar</button>
+        </div>
+        <div class="notes-summary-preview" id="notes-resumo">
+          <div class="nsp-title">Preencha as anotações acima para gerar o resumo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ÍNDICES ══ -->
+    <div id="sec-indices" class="section">
+      <div class="section-intro"><h2>Índices e Valores</h2><p>Atualize os valores usados como referência no material. As alterações refletem imediatamente em todo o conteúdo.</p></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(240,131,106,0.12)">📊</div>
+          <div><div class="card-title">Tabela de índices</div><div class="card-sub" id="indices-ano-label">Valores vigentes — edite para atualizar</div></div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <button class="btn-sm btn-teal" onclick="saveIndices()">💾 Salvar valores</button>
+            <button class="btn-sm" onclick="resetIndices()">↺ Restaurar padrão</button>
+          </div>
+        </div>
+        <table class="indices-table">
+          <thead><tr><th style="width:38%">Índice</th><th>Descrição</th><th style="text-align:right;width:160px">Valor atual</th><th style="text-align:right;width:80px">Ano ref.</th></tr></thead>
+          <tbody id="indices-tbody"></tbody>
+        </table>
+        <div class="alert alert-amber" style="margin-top:12px">Após editar, clique em "Salvar valores". Os cards do material serão atualizados automaticamente.</div>
+      </div>
+    </div>
+
+    <!-- ══ HISTÓRICO ══ -->
+    <div id="sec-historico" class="section">
+      <div class="section-intro">
+        <h2>Histórico de Apresentações</h2>
+        <p>Registro de todas as reuniões de onboarding realizadas.</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--muted)" id="hist-count">0 apresentações registradas</div>
+        <button class="btn-sm btn-primary" onclick="openModal('modal-cliente')">+ Nova apresentação</button>
+      </div>
+      <div id="hist-list"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL CLIENTE ══ -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <h3>Cadastrar cliente</h3>
+    <div class="modal-sub">Preencha os dados para registrar esta apresentação no histórico.</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nome do cliente *</label>
+        <input class="form-input" id="f-nome" placeholder="Ex: Dr. João Silva" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Empresa / CNPJ</label>
+        <input class="form-input" id="f-empresa" placeholder="Ex: Consultório JS Ltda" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Regime tributário</label>
+        <select class="form-input" id="f-regime">
+          <option value="">Não definido</option>
+          <option value="Simples Nacional">Simples Nacional</option>
+          <option value="Lucro Presumido">Lucro Presumido</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Responsável pelo atendimento</label>
+        <input class="form-input" id="f-responsavel" placeholder="Ex: Ana Paula" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data da reunião</label>
+        <input class="form-input" id="f-data" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Formato</label>
+        <select class="form-input" id="f-formato">
+          <option value="Videochamada">Videochamada</option>
+          <option value="Presencial">Presencial</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-input" id="f-obs" rows="3" placeholder="Anotações importantes sobre a reunião..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn-sm btn-primary" onclick="saveCliente()">Confirmar e iniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DETALHES ══ -->
+<div class="modal-overlay" id="modal-detalhe">
+  <div class="modal">
+    <h3 id="det-title"></h3>
+    <div class="modal-sub" id="det-sub"></div>
+    <div id="det-body"></div>
+    <div class="modal-actions">
+      <button class="btn-sm" onclick="closeModal('modal-detalhe')">Fechar</button>
+      <button class="btn-sm btn-teal" id="det-pdf-btn" onclick="gerarPDFFromHist()">📄 Gerar PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ STATE ══
+const DEFAULT_INDICES = [
+  {id:'salario-minimo', nome:'Salário Mínimo', desc:'Base para pró-labore mínimo', valor:1518, formato:'moeda', ano:2025},
+  {id:'teto-inss', nome:'Teto do INSS', desc:'Valor máximo de contribuição mensal', valor:8157.41, formato:'moeda', ano:2025},
+  {id:'crm-inscricao', nome:'CRM-PJ — Taxa de inscrição', desc:'Paga uma única vez', valor:1170, formato:'moeda', ano:2025},
+  {id:'crm-cert', nome:'CRM-PJ — Certif. regularidade', desc:'Emissão do certificado', valor:163, formato:'moeda', ano:2025},
+  {id:'crm-anuidade', nome:'CRM-PJ — Anuidade PJ', desc:'Proporcional ao mês (1/12 mensal)', valor:902, formato:'moeda', ano:2025},
+  {id:'inss-aliquota', nome:'INSS Pró-labore — alíquota', desc:'Alíquota fixa sobre o pró-labore', valor:11, formato:'pct', ano:2025},
+  {id:'lp-federal', nome:'Lucro Presumido — tributos federais', desc:'IRPJ + CSLL + PIS + COFINS', valor:11.33, formato:'pct', ano:2025},
+  {id:'lp-iss', nome:'ISS médio — municípios', desc:'Varia de 2% a 5%', valor:3, formato:'pct', ano:2025},
+  {id:'simples-max', nome:'Simples — alíquota máxima', desc:'Maior faixa da tabela médica', valor:19.5, formato:'pct', ano:2025},
+];
+
+let indices = JSON.parse(localStorage.getItem('pop_indices') || 'null') || JSON.parse(JSON.stringify(DEFAULT_INDICES));
+let historico = JSON.parse(localStorage.getItem('pop_historico') || '[]');
+let clienteAtivo = JSON.parse(localStorage.getItem('pop_cliente_ativo') || 'null');
+
+// ══ NAV ══
+const secTitles = {roteiro:'Roteiro da Reunião',contrato:'Pontos do Contrato',impostos:'Tributação',crm:'CRM-PJ Médico',operacional:'Operacional',anotacoes:'Anotações da Reunião',indices:'Índices e Valores',historico:'Histórico de Apresentações'};
+const secSubs = {roteiro:'Checklist interativo — clique nos itens para marcar',contrato:'Pontos essenciais a tratar com o cliente',impostos:'Simples, Lucro Presumido, Fator R e Pró-labore',crm:'Registro obrigatório para empresas médicas',operacional:'Canais, SLA e conta PJ',anotacoes:'Particularidades do cliente para repasse à operação',indices:'Edite os valores e clique em Salvar',historico:'Registro de todas as reuniões realizadas'};
+
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = secTitles[id];
+  document.getElementById('topbar-sub').textContent = secSubs[id];
+  document.querySelector('.content').scrollTop = 0;
+  if (id === 'historico') renderHistorico();
+}
+
+// ══ CHECKLIST ══
+function toggle(li) {
+  li.classList.toggle('done');
+  li.querySelector('.check-dot').classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('.checklist li');
+  const done = document.querySelectorAll('.checklist li.done');
+  const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function resetAllSilent() {
+  document.querySelectorAll('.checklist li').forEach(li => {
+    li.classList.remove('done');
+    li.querySelector('.check-dot').classList.remove('done');
+  });
+  updateProgress();
+}
+
+function resetAll() {
+  if (!confirm('Resetar todos os checklists?')) return;
+  resetAllSilent();
+}
+
+// ══ ÍNDICES ══
+function fmtValor(v, formato) {
+  if (formato === 'pct') return v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2}) + '%';
+  return 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+
+function renderIndices() {
+  const tbody = document.getElementById('indices-tbody');
+  tbody.innerHTML = indices.map(idx => `
+    <tr>
+      <td><div class="idx-name">${idx.nome}</div><div class="idx-desc">${idx.desc}</div></td>
+      <td style="font-size:12px;color:var(--muted)">${idx.formato === 'pct' ? 'Percentual' : 'Monetário'}</td>
+      <td style="text-align:right">
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px">
+          ${idx.formato === 'moeda' ? '<span style="font-size:12px;color:var(--muted)">R$</span>' : ''}
+          <input class="idx-input" id="idx-${idx.id}" value="${idx.valor}" type="number" step="${idx.formato==='pct'?'0.01':'1'}" min="0" />
+          ${idx.formato === 'pct' ? '<span style="font-size:12px;color:var(--muted)">%</span>' : ''}
+        </div>
+      </td>
+      <td><input class="idx-input" style="width:70px;text-align:center" id="idx-ano-${idx.id}" value="${idx.ano}" type="number" min="2020" max="2035" /></td>
+    </tr>
+  `).join('');
+}
+
+function saveIndices() {
+  indices.forEach(idx => {
+    const input = document.getElementById('idx-' + idx.id);
+    const anoInput = document.getElementById('idx-ano-' + idx.id);
+    if (input) idx.valor = parseFloat(input.value) || idx.valor;
+    if (anoInput) idx.ano = parseInt(anoInput.value) || idx.ano;
+  });
+  localStorage.setItem('pop_indices', JSON.stringify(indices));
+  applyIndices();
+  showToast('Valores salvos com sucesso!');
+}
+
+function resetIndices() {
+  if (!confirm('Restaurar todos os valores padrão?')) return;
+  indices = JSON.parse(JSON.stringify(DEFAULT_INDICES));
+  localStorage.setItem('pop_indices', JSON.stringify(indices));
+  renderIndices();
+  applyIndices();
+  showToast('Valores restaurados.');
+}
+
+function getIdx(id) { return indices.find(i => i.id === id) || {}; }
+
+function applyIndices() {
+  const ti = getIdx('teto-inss');
+  const el1 = document.getElementById('val-teto-inss');
+  const el1d = document.getElementById('desc-teto-inss');
+  if (el1) el1.textContent = fmtValor(ti.valor || 8157.41, 'moeda');
+  if (el1d) el1d.textContent = 'Teto ' + (ti.ano || 2025) + ' — valor máximo de contribuição';
+
+  const ci = getIdx('crm-inscricao');
+  const cc = getIdx('crm-cert');
+  const ca = getIdx('crm-anuidade');
+  const el2 = document.getElementById('val-crm-inscricao');
+  const el2d = document.getElementById('desc-crm-inscricao');
+  if (el2) el2.textContent = fmtValor(ci.valor || 1170, 'moeda');
+  if (el2d) el2d.textContent = 'Paga uma única vez — ' + (ci.ano || 2025);
+  const el3 = document.getElementById('val-crm-cert');
+  const el3d = document.getElementById('desc-crm-cert');
+  if (el3) el3.textContent = fmtValor(cc.valor || 163, 'moeda');
+  if (el3d) el3d.textContent = 'Emissão do certificado — ' + (cc.ano || 2025);
+  const el4 = document.getElementById('val-crm-anuidade');
+  const el4d = document.getElementById('desc-crm-anuidade');
+  if (el4) el4.textContent = fmtValor(ca.valor || 902, 'moeda');
+  if (el4d) el4d.textContent = 'Proporcional ao mês de adesão — ' + (ca.ano || 2025);
+}
+
+// ══ CLIENTE ══
+function openModal(id) {
+  if (id === 'modal-cliente') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('f-data').value = today;
+    if (clienteAtivo) {
+      document.getElementById('f-nome').value = clienteAtivo.nome || '';
+      document.getElementById('f-empresa').value = clienteAtivo.empresa || '';
+      document.getElementById('f-regime').value = clienteAtivo.regime || '';
+      document.getElementById('f-responsavel').value = clienteAtivo.responsavel || '';
+      document.getElementById('f-formato').value = clienteAtivo.formato || 'Videochamada';
+      document.getElementById('f-obs').value = '';
+    }
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveCliente() {
+  const nome = document.getElementById('f-nome').value.trim();
+  if (!nome) { alert('Informe o nome do cliente.'); return; }
+  clienteAtivo = {
+    nome, empresa: document.getElementById('f-empresa').value.trim(),
+    regime: document.getElementById('f-regime').value,
+    responsavel: document.getElementById('f-responsavel').value.trim(),
+    data: document.getElementById('f-data').value,
+    formato: document.getElementById('f-formato').value,
+    obs: document.getElementById('f-obs').value.trim(),
+    id: Date.now()
+  };
+  localStorage.setItem('pop_cliente_ativo', JSON.stringify(clienteAtivo));
+  updateChip();
+  resetAll();
+  clearNotesSilent();
+  closeModal('modal-cliente');
+  show('roteiro', document.querySelector('.nav-item'));
+  showToast('Cliente cadastrado! Checklists resetados.');
+}
+
+function updateChip() {
+  const n = document.getElementById('chip-name');
+  const s = document.getElementById('chip-sub');
+  if (clienteAtivo) {
+    n.textContent = clienteAtivo.nome;
+    const d = clienteAtivo.data ? new Date(clienteAtivo.data + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+    s.textContent = (clienteAtivo.empresa || '') + (d ? ' — ' + d : '');
+  } else {
+    n.textContent = 'Nenhum selecionado';
+    s.textContent = 'Clique para cadastrar';
+  }
+}
+
+// ══ NOVA APRESENTAÇÃO ══
+function novaApresentacao() {
+  const msg = clienteAtivo
+    ? 'Salvar a apresentação atual de "' + clienteAtivo.nome + '" e iniciar uma nova?'
+    : 'Iniciar nova apresentação? Os checklists e anotações atuais serão limpos.';
+  if (!confirm(msg)) return;
+  if (clienteAtivo) {
+    const all = document.querySelectorAll('.checklist li');
+    const done = document.querySelectorAll('.checklist li.done');
+    const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+    const entry = {
+      ...clienteAtivo,
+      savedAt: new Date().toISOString(),
+      progresso: pct,
+      itensConcluidos: Array.from(done).map(li => li.querySelector('.check-text').textContent),
+      totalItens: all.length,
+      anotacoes: getNotes()
+    };
+    historico.unshift(entry);
+    localStorage.setItem('pop_historico', JSON.stringify(historico));
+  }
+  clienteAtivo = null;
+  localStorage.removeItem('pop_cliente_ativo');
+  updateChip();
+  resetAllSilent();
+  clearNotesSilent();
+  show('roteiro', document.querySelector('.nav-item'));
+  openModal('modal-cliente');
+}
+
+// ══ SALVAR SESSÃO ══
+function saveSession() {
+  if (!clienteAtivo) { openModal('modal-cliente'); return; }
+  const all = document.querySelectorAll('.checklist li');
+  const done = document.querySelectorAll('.checklist li.done');
+  const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+  const doneTexts = Array.from(done).map(li => li.querySelector('.check-text').textContent);
+  const entry = {
+    ...clienteAtivo,
+    savedAt: new Date().toISOString(),
+    progresso: pct,
+    itensConcluidos: doneTexts,
+    totalItens: all.length,
+    anotacoes: getNotes()
+  };
+  historico.unshift(entry);
+  localStorage.setItem('pop_historico', JSON.stringify(historico));
+  showToast('Apresentação salva no histórico!');
+}
+
+// ══ HISTÓRICO ══
+function renderHistorico() {
+  const list = document.getElementById('hist-list');
+  const count = document.getElementById('hist-count');
+  count.textContent = historico.length + (historico.length === 1 ? ' apresentação registrada' : ' apresentações registradas');
+  if (!historico.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📂</div><p>Nenhuma apresentação salva ainda.<br>Cadastre um cliente e use "Salvar apresentação".</p></div>';
+    return;
+  }
+  list.innerHTML = historico.map((h, i) => {
+    const d = h.savedAt ? new Date(h.savedAt).toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+    const reuniao = h.data ? new Date(h.data + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+    return `<div class="hist-card">
+      <div class="hist-actions">
+        <button class="hist-btn" onclick="showDetalhe(${i})">Ver</button>
+        <button class="hist-btn" onclick="histDetIndex=${i};gerarPDFFromHist()">PDF</button>
+        <button class="hist-btn danger" onclick="deleteHist(${i})">✕</button>
+      </div>
+      <div class="hist-name">${h.nome}</div>
+      <div class="hist-meta">
+        ${h.empresa ? '<span>🏢 ' + h.empresa + '</span>' : ''}
+        ${reuniao ? '<span>📅 Reunião: ' + reuniao + '</span>' : ''}
+        ${h.responsavel ? '<span>👤 ' + h.responsavel + '</span>' : ''}
+        <span style="margin-left:auto;font-size:11px;color:var(--faint)">salvo em ${d}</span>
+      </div>
+      <div class="hist-tags">
+        ${h.regime ? '<span class="pill pill-accent">' + h.regime + '</span>' : ''}
+        ${h.formato ? '<span class="pill pill-teal">' + h.formato + '</span>' : ''}
+        <span class="pill pill-amber">${h.progresso}% concluído</span>
+        <span class="pill" style="background:var(--blue-dim);color:var(--blue)">${h.itensConcluidos ? h.itensConcluidos.length : 0}/${h.totalItens || 0} itens</span>
+      </div>
+      ${h.obs ? '<div class="hist-notes">📝 ' + h.obs + '</div>' : ''}
+      <div class="hist-progress-bar"><div class="hist-progress-fill" style="width:${h.progresso}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+let histDetIndex = 0;
+
+function showDetalhe(i) {
+  histDetIndex = i;
+  const h = historico[i];
+  document.getElementById('det-title').textContent = h.nome;
+  const reuniao = h.data ? new Date(h.data + 'T12:00:00').toLocaleDateString('pt-BR') : 'não informado';
+  document.getElementById('det-sub').textContent = (h.empresa || '') + ' — Reunião: ' + reuniao;
+  const done = h.itensConcluidos || [];
+  const n = h.anotacoes || {};
+  const noteRows = [];
+  if (n.prolabore) noteRows.push(['Pró-labore', n.prolabore]);
+  if (n.regime) noteRows.push(['Regime', n.regime]);
+  if (n.faturamento) noteRows.push(['Faturamento', n.faturamento]);
+  if (n.honorarios) noteRows.push(['Honorários', n.honorarios]);
+  if (n.inssOutro) noteRows.push(['INSS outra fonte', n.inssFonte || 'Sim']);
+  if (n.nfse) noteRows.push(['NFS-e frequente', 'Sim']);
+  if (n.extras) noteRows.push(['Serviços extras', n.extras]);
+  if (n.canal) noteRows.push(['Canal preferido', n.canal]);
+  if (n.docs) noteRows.push(['Envio de docs', n.docs]);
+  if (n.horario) noteRows.push(['Melhor horário', n.horario]);
+  if (n.portais && n.portais.length) noteRows.push(['Portais', n.portais.join(', ')]);
+  if (n.certDigital) noteRows.push(['Cert. digital', n.certVenc || 'Sim']);
+  if (n.atencao) noteRows.push(['⚠️ Atenção', n.atencao]);
+  if (n.livre) noteRows.push(['Anotações', n.livre]);
+  document.getElementById('det-body').innerHTML = `
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="metric"><div class="metric-label">Progresso</div><div class="metric-value">${h.progresso}%</div><div class="metric-desc">${done.length} de ${h.totalItens} itens</div></div>
+      <div class="metric"><div class="metric-label">Responsável</div><div class="metric-value" style="font-size:16px">${h.responsavel || '—'}</div><div class="metric-desc">${h.formato || ''}</div></div>
+    </div>
+    ${h.regime ? '<div style="margin-bottom:12px"><span class="pill pill-accent">' + h.regime + '</span></div>' : ''}
+    ${done.length ? '<div style="margin-bottom:8px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Itens concluídos</div><ul style="list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:14px">' + done.map(t => '<li style="font-size:12px;color:var(--text);display:flex;gap:8px;align-items:flex-start"><span style="color:var(--teal)">✓</span>' + t + '</li>').join('') + '</ul>' : ''}
+    ${noteRows.length ? '<div style="margin-bottom:8px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Anotações da reunião</div><div class="notes-summary-preview" style="margin-top:0">' + noteRows.map(([k,v]) => `<div class="nsp-row"><div class="nsp-key">${k}</div><div class="nsp-val">${v}</div></div>`).join('') + '</div>' : ''}
+    ${h.obs ? '<div class="alert alert-accent" style="margin-top:12px">' + h.obs + '</div>' : ''}
+  `;
+  openModal('modal-detalhe');
+}
+
+function gerarPDFFromHist() {
+  const h = historico[histDetIndex];
+  if (!h) return;
+  const origCliente = clienteAtivo;
+  clienteAtivo = h;
+  const n = h.anotacoes || {};
+  const noteFields = buildNoteFields(n);
+  const cli = h;
+  const reuniao = cli.data ? new Date(cli.data+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+  const savedAt = h.savedAt ? new Date(h.savedAt).toLocaleString('pt-BR') : new Date().toLocaleString('pt-BR');
+  const doneList = h.itensConcluidos || [];
+  const total = h.totalItens || doneList.length;
+  const pct = h.progresso || 0;
+  const html = buildPDFHTML(cli, reuniao, savedAt, doneList, [], pct, total, noteFields, n);
+  openPDFWindow(html);
+  clienteAtivo = origCliente;
+}
+
+function buildPDFHTML(cli, reuniao, savedAt, doneList, pendList, pct, total, noteFields, n) {
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Onboarding — ${cli.nome||'Cliente'}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;font-size:11pt;color:#1a1a2e;background:#fff;line-height:1.55}
+@page{size:A4;margin:18mm 16mm 18mm 16mm}
+.page{max-width:175mm;margin:0 auto}
+.doc-header{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #a89af0;margin-bottom:18px}
+.doc-brand{font-family:'DM Serif Display',serif;font-size:18pt;color:#534AB7;line-height:1.1}
+.doc-brand-sub{font-size:8pt;color:#888;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.doc-meta{text-align:right;font-size:8.5pt;color:#666}
+.doc-meta strong{color:#1a1a2e;display:block;font-size:9.5pt}
+.client-block{background:#f4f2fe;border-radius:8px;padding:12px 16px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cb-item-label{font-size:7.5pt;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#888;margin-bottom:2px}
+.cb-item-val{font-size:10pt;color:#1a1a2e;font-weight:500}
+.pdf-section{margin-bottom:18px;break-inside:avoid}
+.pdf-section-title{font-size:8pt;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#534AB7;padding-bottom:5px;border-bottom:1px solid #e0ddf8;margin-bottom:10px}
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prog-bar{flex:1;height:6px;background:#e8e6f8;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:#a89af0;border-radius:3px}
+.prog-pct{font-size:9pt;font-weight:500;color:#534AB7;white-space:nowrap}
+.cl-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px}
+.cl-item{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-bottom:1px solid #f0eef8;font-size:9pt}
+.cl-item:last-child{border-bottom:none}
+.cl-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:8pt;font-weight:700}
+.cl-dot.done{background:#a89af0;color:#fff}
+.cl-dot.pend{border:1.5px solid #ccc;color:#ccc}
+.cl-text.done{color:#888;text-decoration:line-through}
+.cl-text.pend{color:#1a1a2e}
+.notes-table{width:100%;border-collapse:collapse}
+.notes-table td{padding:6px 8px;border-bottom:1px solid #f0eef8;vertical-align:top;font-size:9.5pt}
+.notes-table td:first-child{color:#888;font-size:8.5pt;white-space:nowrap;width:38%;font-weight:500}
+.atencao-box{background:#fff7ed;border-left:3px solid #f5c87a;border-radius:0 6px 6px 0;padding:8px 12px;margin-bottom:8px;font-size:9.5pt;color:#633806}
+.idx-table{width:100%;border-collapse:collapse}
+.idx-table th{font-size:7.5pt;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#888;padding:5px 8px;border-bottom:1px solid #e0ddf8;text-align:left}
+.idx-table td{padding:6px 8px;border-bottom:1px solid #f4f2fe;font-size:9.5pt;color:#1a1a2e}
+.doc-footer{margin-top:20px;padding-top:10px;border-top:1px solid #e0ddf8;display:flex;justify-content:space-between;font-size:7.5pt;color:#aaa}
+</style>
+</head>
+<body><div class="page">
+<div class="doc-header">
+  <div>
+    <div class="doc-brand">Onboarding de Clientes</div>
+    <div class="doc-brand-sub">POP — Procedimento Operacional Padrão</div>
+  </div>
+  <div class="doc-meta"><strong>${cli.nome||'—'}</strong>Gerado em ${savedAt}</div>
+</div>
+<div class="client-block">
+  <div><div class="cb-item-label">Cliente</div><div class="cb-item-val">${cli.nome||'—'}</div></div>
+  <div><div class="cb-item-label">Empresa</div><div class="cb-item-val">${cli.empresa||'—'}</div></div>
+  <div><div class="cb-item-label">Data da reunião</div><div class="cb-item-val">${reuniao}</div></div>
+  <div><div class="cb-item-label">Responsável</div><div class="cb-item-val">${cli.responsavel||'—'}</div></div>
+  <div><div class="cb-item-label">Formato</div><div class="cb-item-val">${cli.formato||'—'}</div></div>
+  <div><div class="cb-item-label">Regime</div><div class="cb-item-val">${(n&&n.regime)||cli.regime||'—'}</div></div>
+</div>
+<div class="pdf-section">
+  <div class="pdf-section-title">Progresso do onboarding</div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="prog-pct">${pct}% — ${doneList.length} de ${total} itens</div>
+  </div>
+  <div class="cl-grid">
+    ${doneList.map(t=>`<div class="cl-item"><div class="cl-dot done">✓</div><div class="cl-text done">${t}</div></div>`).join('')}
+    ${pendList.map(t=>`<div class="cl-item"><div class="cl-dot pend">○</div><div class="cl-text pend">${t}</div></div>`).join('')}
+  </div>
+</div>
+${noteFields.length ? `<div class="pdf-section">
+  <div class="pdf-section-title">Anotações e particularidades</div>
+  ${n&&n.atencao ? `<div class="atencao-box"><strong>⚠️ Atenção equipe:</strong> ${n.atencao.replace(/\n/g,'<br>')}</div>` : ''}
+  <table class="notes-table">
+    ${noteFields.filter(([k])=>k!=='⚠️ Atenção equipe').map(([k,v])=>`<tr><td>${k}</td><td>${v.replace(/\n/g,'<br>')}</td></tr>`).join('')}
+  </table>
+</div>` : ''}
+${cli.obs ? `<div class="pdf-section"><div class="pdf-section-title">Observações</div><div style="font-size:9.5pt;color:#333;line-height:1.6">${cli.obs.replace(/\n/g,'<br>')}</div></div>` : ''}
+<div class="pdf-section">
+  <div class="pdf-section-title">Valores de referência</div>
+  <table class="idx-table">
+    <thead><tr><th>Índice</th><th>Valor</th><th>Ano ref.</th></tr></thead>
+    <tbody>${indices.map(i=>`<tr><td>${i.nome}</td><td>${i.formato==='pct'?i.valor+'%':'R$ '+i.valor.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td>${i.ano}</td></tr>`).join('')}</tbody>
+  </table>
+</div>
+<div class="doc-footer"><span>Escritório — POP Onboarding</span><span>Gerado em ${savedAt}</span></div>
+</div><script>window.onload=()=>{window.print()}<\/script>
+</body></html>`;
+}
+
+function deleteHist(i) {
+  if (!confirm('Remover esta entrada do histórico?')) return;
+  historico.splice(i, 1);
+  localStorage.setItem('pop_historico', JSON.stringify(historico));
+  renderHistorico();
+}
+
+// ══ GERAR PDF ══
+function gerarPDF() {
+  const cli = clienteAtivo || {};
+  const n = getNotes();
+  const allItems = document.querySelectorAll('.checklist li');
+  const doneList = Array.from(document.querySelectorAll('.checklist li.done')).map(li => li.querySelector('.check-text').textContent);
+  const pendList = Array.from(document.querySelectorAll('.checklist li:not(.done)')).map(li => li.querySelector('.check-text').textContent);
+  const pct = allItems.length ? Math.round(doneList.length / allItems.length * 100) : 0;
+  const reuniao = cli.data ? new Date(cli.data + 'T12:00:00').toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+  const savedAt = new Date().toLocaleString('pt-BR');
+  const noteFields = buildNoteFields(n);
+  const html = buildPDFHTML(cli, reuniao, savedAt, doneList, pendList, pct, allItems.length, noteFields, n);
+  openPDFWindow(html);
+}
+
+function buildNoteFields(n) {
+  return [
+    ['Pró-labore definido', n.prolabore],
+    ['Regime tributário', n.regime],
+    ['Faturamento estimado', n.faturamento],
+    ['Honorários contratados', n.honorarios],
+    ['INSS outra fonte', n.inssOutro ? (n.inssFonte || 'Sim — confirmar fonte') : null],
+    ['NFS-e frequente', n.nfse ? 'Sim — verificar serviço extra' : null],
+    ['Sócio não médico', n.socioNaoMedico ? 'Sim — impacta CRM desconto' : null],
+    ['Realiza exames', n.exames ? 'Sim — sem desconto 80% CRM' : null],
+    ['Serviços extras', n.extras],
+    ['Canal preferido', n.canal],
+    ['Envio de documentos', n.docs],
+    ['Melhor horário', n.horario],
+    ['Portais periódicos', n.portais && n.portais.length ? n.portais.join(', ') : null],
+    ['Certificado digital', n.certDigital ? (n.certVenc || 'Sim') : null],
+    ['Obs. financeiro', n.obsFinanceiro],
+    ['Obs. operacional', n.obsOperacional],
+    ['Obs. preferências', n.obsPreferencias],
+    ['Obs. portais/acessos', n.portaisObs],
+    ['⚠️ Atenção equipe', n.atencao],
+    ['Anotações gerais', n.livre],
+  ].filter(([,v]) => v);
+}
+
+function openPDFWindow(html) {
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) showToast('Permita popups para gerar o PDF.');
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+// ══ TOAST ══
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#1a1927;border:1px solid rgba(168,154,240,.4);color:#a89af0;font-size:13px;padding:10px 18px;border-radius:8px;z-index:999;transition:opacity .3s;box-shadow:0 4px 20px rgba(0,0,0,.4)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.opacity = '0', 2800);
+}
+
+// ══ ANOTAÇÕES ══
+let notesPortais = [];
+let notesSaveTimer = null;
+
+function switchNotesTab(id, el) {
+  document.querySelectorAll('.notes-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.notes-cat').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('notes-cat-' + id).classList.add('active');
+}
+
+function toggleInssDetail() {
+  const checked = document.getElementById('n-inss-outro').checked;
+  document.getElementById('n-inss-detail').style.display = checked ? 'block' : 'none';
+}
+
+function addPortal() {
+  const input = document.getElementById('portal-input');
+  const val = input.value.trim();
+  if (!val) return;
+  notesPortais.push(val);
+  input.value = '';
+  renderPortaisChips();
+  autosaveNotes();
+}
+
+function removePortal(i) {
+  notesPortais.splice(i, 1);
+  renderPortaisChips();
+  autosaveNotes();
+}
+
+function renderPortaisChips() {
+  const wrap = document.getElementById('portais-chips');
+  wrap.innerHTML = notesPortais.map((p, i) =>
+    `<div class="note-chip">${p}<span class="note-chip-del" onclick="removePortal(${i})">×</span></div>`
+  ).join('');
+}
+
+function getNotes() {
+  return {
+    prolabore: document.getElementById('n-prolabore').value,
+    inssOutro: document.getElementById('n-inss-outro').checked,
+    inssFonte: document.getElementById('n-inss-fonte').value,
+    regime: document.getElementById('n-regime').value,
+    faturamento: document.getElementById('n-faturamento').value,
+    honorarios: document.getElementById('n-honorarios').value,
+    obsFinanceiro: document.getElementById('n-obs-financeiro').value,
+    nfse: document.getElementById('n-nfse').checked,
+    crmOk: document.getElementById('n-crm-ok').checked,
+    socioNaoMedico: document.getElementById('n-socio-nao-medico').checked,
+    exames: document.getElementById('n-exames').checked,
+    obsOperacional: document.getElementById('n-obs-operacional').value,
+    extras: document.getElementById('n-extras').value,
+    canal: document.getElementById('n-canal').value,
+    docs: document.getElementById('n-docs').value,
+    horario: document.getElementById('n-horario').value,
+    obsPreferencias: document.getElementById('n-obs-preferencias').value,
+    portais: [...notesPortais],
+    portaisObs: document.getElementById('n-portais-obs').value,
+    certDigital: document.getElementById('n-cert-digital').checked,
+    certVenc: document.getElementById('n-cert-venc').value,
+    livre: document.getElementById('n-livre').value,
+    atencao: document.getElementById('n-atencao').value,
+    savedAt: new Date().toISOString()
+  };
+}
+
+function setNotes(n) {
+  if (!n) return;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  const setCheck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+  set('n-prolabore', n.prolabore); set('n-inss-fonte', n.inssFonte);
+  set('n-regime', n.regime); set('n-faturamento', n.faturamento);
+  set('n-honorarios', n.honorarios); set('n-obs-financeiro', n.obsFinanceiro);
+  set('n-obs-operacional', n.obsOperacional); set('n-extras', n.extras);
+  set('n-canal', n.canal); set('n-docs', n.docs);
+  set('n-horario', n.horario); set('n-obs-preferencias', n.obsPreferencias);
+  set('n-portais-obs', n.portaisObs); set('n-cert-venc', n.certVenc);
+  set('n-livre', n.livre); set('n-atencao', n.atencao);
+  setCheck('n-inss-outro', n.inssOutro); setCheck('n-nfse', n.nfse);
+  setCheck('n-crm-ok', n.crmOk); setCheck('n-socio-nao-medico', n.socioNaoMedico);
+  setCheck('n-exames', n.exames); setCheck('n-cert-digital', n.certDigital);
+  notesPortais = n.portais || [];
+  renderPortaisChips();
+  toggleInssDetail();
+  if (n.savedAt) document.getElementById('notes-saved-at').textContent = 'Último salvamento: ' + new Date(n.savedAt).toLocaleString('pt-BR');
+  updateNotesResumo();
+  updateNotesDot();
+}
+
+function autosaveNotes() {
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    const n = getNotes();
+    localStorage.setItem('pop_notes_current', JSON.stringify(n));
+    document.getElementById('notes-saved-at').textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR');
+    updateNotesResumo();
+    updateNotesDot();
+  }, 800);
+}
+
+function saveNotesFull() {
+  const n = getNotes();
+  localStorage.setItem('pop_notes_current', JSON.stringify(n));
+  document.getElementById('notes-saved-at').textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR');
+  updateNotesResumo();
+  updateNotesDot();
+  showToast('Anotações salvas!');
+}
+
+function clearNotesSilent() {
+  const fields = ['n-prolabore','n-inss-fonte','n-regime','n-faturamento','n-honorarios','n-obs-financeiro','n-obs-operacional','n-extras','n-canal','n-docs','n-horario','n-obs-preferencias','n-portais-obs','n-cert-venc','n-livre','n-atencao'];
+  fields.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['n-inss-outro','n-nfse','n-crm-ok','n-socio-nao-medico','n-exames','n-cert-digital'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  notesPortais = []; renderPortaisChips(); toggleInssDetail();
+  localStorage.removeItem('pop_notes_current');
+  document.getElementById('notes-saved-at').textContent = '';
+  updateNotesResumo(); updateNotesDot();
+}
+
+function clearNotes() {
+  if (!confirm('Limpar todas as anotações da reunião atual?')) return;
+  clearNotesSilent();
+  showToast('Anotações limpas.');
+}
+
+function updateNotesDot() {
+  const n = getNotes();
+  const hasContent = n.prolabore || n.regime || n.faturamento || n.livre || n.atencao || n.obsFinanceiro || n.obsOperacional || n.portais.length;
+  document.getElementById('notes-dot').style.display = hasContent ? 'block' : 'none';
+}
+
+function updateNotesResumo() {
+  const n = getNotes();
+  const resumo = document.getElementById('notes-resumo');
+  const rows = [];
+  if (n.prolabore) rows.push(['Pró-labore definido', n.prolabore]);
+  if (n.regime) rows.push(['Regime tributário', n.regime]);
+  if (n.faturamento) rows.push(['Faturamento estimado', n.faturamento]);
+  if (n.honorarios) rows.push(['Honorários', n.honorarios]);
+  if (n.inssOutro) rows.push(['INSS outra fonte', n.inssFonte || 'Sim — confirmar fonte']);
+  if (n.nfse) rows.push(['NFS-e frequente', 'Sim — verificar necessidade de serviço extra']);
+  if (n.crmOk) rows.push(['CRM-PJ', 'Registro já existente']);
+  if (n.socioNaoMedico) rows.push(['Sócio não médico', 'Sim — impacta requisito CRM desconto']);
+  if (n.exames) rows.push(['Realiza exames', 'Sim — sem desconto 80% CRM anuidade']);
+  if (n.extras) rows.push(['Serviços extras', n.extras]);
+  if (n.canal) rows.push(['Canal preferido', n.canal]);
+  if (n.docs) rows.push(['Envio de documentos', n.docs]);
+  if (n.horario) rows.push(['Melhor horário', n.horario]);
+  if (n.portais.length) rows.push(['Portais periódicos', n.portais.join(', ')]);
+  if (n.certDigital) rows.push(['Certificado digital', n.certVenc || 'Sim — verificar vencimento']);
+  if (n.obsFinanceiro) rows.push(['Obs. financeiro', n.obsFinanceiro]);
+  if (n.obsOperacional) rows.push(['Obs. operacional', n.obsOperacional]);
+  if (n.obsPreferencias) rows.push(['Obs. preferências', n.obsPreferencias]);
+  if (n.portaisObs) rows.push(['Obs. portais/acesso', n.portaisObs]);
+  if (n.atencao) rows.push(['⚠️ Atenção equipe', n.atencao]);
+  if (n.livre) rows.push(['Anotações gerais', n.livre]);
+  if (!rows.length) {
+    resumo.innerHTML = '<div class="nsp-title">Preencha as anotações acima para gerar o resumo</div>';
+    return;
+  }
+  resumo.innerHTML = '<div class="nsp-title">Resumo — ' + (clienteAtivo ? clienteAtivo.nome : 'cliente não definido') + '</div>' +
+    rows.map(([k,v]) => `<div class="nsp-row"><div class="nsp-key">${k}</div><div class="nsp-val">${v.replace(/\n/g,'<br>')}</div></div>`).join('');
+}
+
+function copyResumo() {
+  const n = getNotes();
+  const rows = [];
+  const cli = clienteAtivo ? clienteAtivo.nome + (clienteAtivo.empresa ? ' — ' + clienteAtivo.empresa : '') : 'Cliente não definido';
+  rows.push('REPASSE DE ONBOARDING — ' + cli);
+  rows.push('Data: ' + (clienteAtivo && clienteAtivo.data ? new Date(clienteAtivo.data + 'T12:00:00').toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR')));
+  rows.push('');
+  if (n.prolabore) rows.push('• Pró-labore: ' + n.prolabore);
+  if (n.regime) rows.push('• Regime: ' + n.regime);
+  if (n.faturamento) rows.push('• Faturamento estimado: ' + n.faturamento);
+  if (n.honorarios) rows.push('• Honorários: ' + n.honorarios);
+  if (n.inssOutro) rows.push('• INSS outra fonte: ' + (n.inssFonte || 'Sim'));
+  if (n.nfse) rows.push('• Emite NFS-e frequente: Sim');
+  if (n.extras) rows.push('• Serviços extras: ' + n.extras);
+  if (n.canal) rows.push('• Canal preferido: ' + n.canal);
+  if (n.docs) rows.push('• Envio de docs: ' + n.docs);
+  if (n.horario) rows.push('• Melhor horário: ' + n.horario);
+  if (n.portais.length) rows.push('• Portais periódicos: ' + n.portais.join(', '));
+  if (n.certDigital) rows.push('• Certificado digital: ' + (n.certVenc || 'Sim'));
+  if (n.obsFinanceiro) rows.push('\nObs. Financeiro:\n' + n.obsFinanceiro);
+  if (n.obsOperacional) rows.push('\nObs. Operacional:\n' + n.obsOperacional);
+  if (n.atencao) rows.push('\n⚠️ ATENÇÃO EQUIPE:\n' + n.atencao);
+  if (n.livre) rows.push('\nAnotações:\n' + n.livre);
+  navigator.clipboard.writeText(rows.join('\n')).then(() => showToast('Resumo copiado!')).catch(() => showToast('Erro ao copiar'));
+}
+
+// ══ INIT ══
+document.addEventListener('DOMContentLoaded', () => {
+  renderIndices();
+  applyIndices();
+  updateChip();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-data').value = today;
+  const savedNotes = localStorage.getItem('pop_notes_current');
+  if (savedNotes) try { setNotes(JSON.parse(savedNotes)); } catch(e) {}
+});
+
+// close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
